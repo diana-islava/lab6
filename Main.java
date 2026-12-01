@@ -9,7 +9,7 @@ public class Main {
     private static void createAndShowGUI(){
         JFrame frame=new JFrame("Chess");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(750, 750);
+        frame.setSize(950, 750);
 
         JPanel boardContainerPanel=new JPanel(new GridLayout(9, 9));
         JPanel[][] boardCellArray=new JPanel[9][9];
@@ -23,6 +23,9 @@ public class Main {
             }
         }
 
+        ChessController controller= new ChessController();
+        ChessEventHandler eventHandler=new ChessEventHandler(controller);
+
         for(int row=0;row<8;row++){
             boardCellArray[row][0].add(new JLabel(Integer.toString(8-row)));
         }
@@ -35,8 +38,6 @@ public class Main {
 
         PieceName [] pieces=PieceName.values();
         JComboBox<PieceName> pieceSelector=new JComboBox<>(pieces);
-
-        JButton clearButton=new JButton("Clear Board");
 
         JPanel controlPanel=new JPanel();
 
@@ -60,23 +61,29 @@ public class Main {
 
         Figure[][] gameBoard=new Figure[8][8];
 
-        // placePieceButton.addActionListener(e ->{
-        //     String[] positions=initRowCol.getText().split(",");
-        //     String colorIn=color.getText();
-        //     try{
-        //         LocationX X = LocationX.valueOf(positions[1].trim());
-        //         PieceColor pieceColor = PieceColor.valueOf(colorIn);
-        //         int Y = Integer.parseInt(positions[0].trim());
-        //     } catch (IllegalArgumentException err){
-        //         JDialog errMessage = new JDialog(frame,"Incorrect Information");
-        //         JLabel message=new JLabel("At least one of the inputs is incorrect");
-        //         errMessage.add(message);
-        //         errMessage.setSize(250, 100);
-        //         errMessage.setVisible(true);
-        //     }
-            //create piece(s)
-        // });
+        placePieceButton.addActionListener(e ->{
+            String[] positions=initRowCol.getText().split(",");
+            String colorIn=color.getText().strip();
 
+            String piece=pieceSelector.getSelectedItem().toString();
+            PieceName name= PieceName.valueOf(piece);
+
+            if(eventHandler.placeSelectedPiece(name, colorIn, positions[0], positions[1])){
+                controller.createPiece(PieceName.valueOf(piece), PieceColor.valueOf(colorIn.toUpperCase()), LocationX.valueOf(positions[0].toUpperCase()), Integer.parseInt(positions[1]));
+                //String imgToPlace= getImage(PieceName.valueOf(piece), PieceColor.valueOf(colorIn));
+                //placeImage(boardCellArray, Integer.parseInt(positions[1]), LocationX.valueOf(positions[0].toUpperCase()), imgToPlace);
+            } else {
+                ErrorHandler.showError("At least one of the inputs is incorrect");
+            }
+        });
+
+        controlPanel.add(new JLabel("Target Position (Column,Row):"));
+        JTextField targetColRow= new JTextField();
+            targetColRow.setPreferredSize(new Dimension(50,25));
+        controlPanel.add(targetColRow);
+
+        JButton movePiece = new JButton("Move Piece");
+        controlPanel.add(movePiece);
 
         frame.setVisible(true);
     }
@@ -92,5 +99,16 @@ public class Main {
         boardCellArray[row][col.ordinal()].add(pieceLabel);
         boardCellArray[row][col.ordinal()].revalidate();
         boardCellArray[row][col.ordinal()].repaint();  
+    }
+
+    private static String getImage(PieceName name, PieceColor color){
+        String [] whitePieces = {null,"lab6/images/wBishop.png","lab6/images/wKing.png","lab6/images/wKnight.png","lab6/images/wPawn.png","lab6/images/wRook.png","lab6/images/wQueen.png"};
+        String [] blackPieces = {null,"lab6/images/bBishop.png","lab6/images/bKing.png","lab6/images/bKnight.png","lab6/images/bPawn.png","lab6/images/bRook.png","lab6/images/bQueen.png"};
+        if(color==PieceColor.WHITE){
+            return whitePieces[name.ordinal()];
+        } else if (color==PieceColor.BLACK){
+            return blackPieces[name.ordinal()];
+        }
+        return "";
     }
 }
